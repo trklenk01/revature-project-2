@@ -1,0 +1,8 @@
+name: Exception Request
+
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    run: echo "Hello, World!"
