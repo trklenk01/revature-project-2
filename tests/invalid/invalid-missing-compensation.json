@@ -1,0 +1,13 @@
+{
+    "id": 11,
+    "owner": "Thomas Klenk",
+    "justification": "Vulnerable library can't be patched until vendor release.",
+    "risk_rating_pre_control": 4,
+    "compensating_control": [],
+    "risk_rating_post_control": 2,
+    "status": "Approved",
+    "expiry_date": "2027-12-31",
+    "review_date": "2026-11-30",
+    "approval_date": "2026-12-01",
+    "approver": "Justin Panagakis"
+}

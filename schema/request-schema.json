@@ -1,0 +1,79 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Exception Request Form",
+    "description": "Use this form to request a security exception.",
+    "type": "object",
+    "properties": {
+        "id": {
+            "description": "The ID number of the security exception.",
+            "type": "integer"
+        },
+        "owner": {
+            "description": "The owner of the exception.",
+            "type": "string",
+            "minLength": 1
+        },
+        "justification": {
+            "description": "The reason for allowing the exception.",
+            "type": "string",
+            "minLength": 1
+        },
+        "risk_rating_pre_control": {
+            "description": "The measure of risk before compensation.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 25
+        },
+        "compensating_control": {
+            "description": "The measure(s) that will be used to compensate for allowing the exception.",
+            "type": "array",
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+        },
+        "risk_rating_post_control": {
+            "description": "The measure of risk after compensation.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 25
+        },
+        "status" : {
+            "description": "The status of the exception request.",
+            "type": "string",
+            "enum": ["Submitted", "Approved", "Rejected", "Closed", "Renewed"]
+        },
+        "expiry_date": {
+            "description": "The expiration date of the exception.",
+            "type": "string",
+            "format": "date"
+        },
+        "review_date": {
+            "description": "The date by which the exception will be reviewed.",
+            "type": "string",
+            "format": "date"
+        },
+        "approval_date": {
+            "description": "The date at which the exception was approved or rejected.",
+            "type": "string",
+            "format": "date"
+        },
+        "approver": {
+            "description": "The person or party who approved, rejected, or renewed the exception",
+            "type": "string",
+            "minLength": 1
+        }
+    },
+    "additionalProperties": false,
+    "required": ["id", "owner", "justification", "risk_rating_pre_control", "compensating_control", "risk_rating_post_control", "expiry_date", "review_date", "status"],
+    "if": {
+        "properties": {
+            "status": {"enum": ["Approved", "Rejected", "Renewed"]}
+        }
+    },
+    "then": {
+        "required": ["approval_date", "approver"]
+    }
+}

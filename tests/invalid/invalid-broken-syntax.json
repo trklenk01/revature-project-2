@@ -1,0 +1,14 @@
+{
+    "id": 199,
+    "owner": "Platform Team",
+    "justification": "Legacy client cannot support TLS 1.2 until Q2 vendor upgrade."
+    "risk_rating_pre_control": 16,
+    "compensating_control": [
+        "Restrict legacy endpoint to client IP allowlist",
+        "Enhanced logging and alerting on endpoint"
+    ],
+    "risk_rating_post_control": 8,
+    "status": "Submitted",
+    "expiry_date": "2027-06-30",
+    "review_date": "2027-03-31"
+}
