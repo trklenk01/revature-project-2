@@ -1,8 +1,43 @@
-name: Exception Request
+name: Validate exception register
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "register/**"
+      - "schema/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  validate:
     runs-on: ubuntu-latest
-    run: echo "Hello, World!"
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate register
+        run: python scripts/validate.py register
+
+      - name: Valid fixtures should pass
+        run: python scripts/validate.py tests/valid
+
+      - name: Invalid fixtures should fail
+        run: "! python scripts/validate.py tests/invalid"
+
+      - name: Duplicate-ID fixtures should fail
+        run: "! python scripts/validate.py tests/invalid-duplicate-id"

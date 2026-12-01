@@ -1,0 +1,86 @@
+name: Security Exception Request
+description: Request a time-limited exception to a security control or policy.
+title: "[Exception]: "
+labels: ["exception-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to request a security exception. All exceptions are
+        time-limited and require a compensating control and approver sign-off.
+
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Person or team accountable for this risk.
+      placeholder: "e.g. Platform Team"
+    validations:
+      required: true
+
+  - type: input
+    id: related_finding
+    attributes:
+      label: Related finding or control
+      description: The vulnerability, scan finding, or policy this exception is for.
+      placeholder: "e.g. TLS 1.1 enabled on legacy endpoint"
+    validations:
+      required: true
+
+  - type: textarea
+    id: justification
+    attributes:
+      label: Business justification
+      description: Why can't this be fixed right now?
+    validations:
+      required: true
+
+  - type: textarea
+    id: compensating_control
+    attributes:
+      label: Compensating control(s)
+      description: One per line. How is the risk reduced in the meantime?
+    validations:
+      required: true
+
+  - type: input
+    id: risk_rating_pre_control
+    attributes:
+      label: Risk rating before controls (1–25)
+      placeholder: "e.g. 16"
+    validations:
+      required: true
+
+  - type: input
+    id: risk_rating_post_control
+    attributes:
+      label: Risk rating after controls (1–25)
+      placeholder: "e.g. 8"
+    validations:
+      required: true
+
+  - type: input
+    id: expiry_date
+    attributes:
+      label: Requested expiry date
+      description: Maximum 365 days from approval.     
+      placeholder: "YYYY-MM-DD"
+    validations:
+      required: true
+
+  - type: input
+    id: review_date
+    attributes:
+      label: Review date
+      description: Must be before the expiry date.
+      placeholder: "YYYY-MM-DD"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: I understand this exception expires and must be renewed or remediated.   
+          required: true
