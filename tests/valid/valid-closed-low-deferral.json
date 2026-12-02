@@ -1,0 +1,53 @@
+{
+    "id": "EXC-2026-004",
+    "type": "temporary_deferral",
+    "status": "Closed",
+    "finding_refs": [
+        "F-1042"
+    ],
+    "severity": "Low",
+    "requested_by": "Sam Patel",
+    "owner": {
+        "name": "Jane Doe",
+        "title": "Payments Product Owner"
+    },
+    "rationale": "Legacy partner client cannot negotiate TLS 1.2 until its vendor ships an update in Q1.",
+    "compensating_controls": [
+        "Legacy endpoint restricted to partner IP allowlist",
+        "Alerting on any non-allowlisted connection attempt"
+    ],
+    "residual_risk": "Downgrade attack possible only from the partner's network; no card data on this endpoint.",
+    "risk_rating_pre_control": 16,
+    "risk_rating_post_control": 8,
+    "approvers": [
+        {
+            "name": "Maria Lopez",
+            "role": "security_manager"
+        },
+        {
+            "name": "Tom Reed",
+            "role": "analyst"
+        }
+    ],
+    "approval_date": "2026-06-01",
+    "expiry_date": "2026-08-30",
+    "review_date": "2026-07-01",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Payments Platform Team",
+        "description": "Remove TLS 1.1 once partner upgrade is confirmed.",
+        "target_date": "2026-07-10"
+    },
+    "evidence": [
+        "Firewall allowlist rule FW-221",
+        "Partner vendor advisory 2026-10"
+    ],
+    "review_history": [
+        {
+            "date": "2026-07-15",
+            "outcome": "close",
+            "reviewer": "Tom Reed",
+            "notes": "Fix deployed and verified by rescan."
+        }
+    ]
+}

@@ -1,79 +1,240 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "Exception Request Form",
-    "description": "Use this form to request a security exception.",
+    "$id": "https://github.com/trklenk01/revature-project-2/blob/master/schema/request-schema.json",
+    "title": "Security Exception Record",
+    "description": "One time-bound security exception: the request, its approval, and its review history. Field set follows the exception governance curriculum (owner, expiry, review, renewal count, fix plan).",
     "type": "object",
+
+    "$defs": {
+        "date": {
+            "type": "string",
+            "format": "date"
+        },
+        "nonEmptyString": {
+            "type": "string",
+            "minLength": 1
+        },
+        "approverRole": {
+            "description": "Authority level used by the approval matrix. The security ladder (analyst -> executive) is ranked; risk_owner, asset_owner and security_engineering are separate functions.",
+            "type": "string",
+            "enum": [
+                "analyst",
+                "vuln_mgmt_lead",
+                "security_manager",
+                "security_director",
+                "ciso",
+                "executive",
+                "risk_owner",
+                "asset_owner",
+                "security_engineering"
+            ]
+        }
+    },
+
     "properties": {
         "id": {
-            "description": "The ID number of the security exception.",
-            "type": "integer"
+            "description": "Unique exception ID, e.g. EXC-2026-042.",
+            "type": "string",
+            "pattern": "^EXC-[0-9]{4}-[0-9]{3}$"
+        },
+        "type": {
+            "description": "Kind of exception. False positives and out-of-scope findings are permanent dispositions, not time-bound exceptions, so they are tracked elsewhere.",
+            "type": "string",
+            "enum": ["risk_acceptance", "temporary_deferral", "compensating_control"]
+        },
+        "status": {
+            "description": "Stored lifecycle state. 'Expired' is deliberately not stored: it is computed from expiry_date by the report, so it can never go stale.",
+            "type": "string",
+            "enum": ["Submitted", "Rejected", "Active", "Revoked", "Closed"]
+        },
+        "finding_refs": {
+            "description": "The finding(s) this exception covers, e.g. scanner or DefectDojo IDs.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/nonEmptyString" },
+            "minItems": 1,
+            "uniqueItems": true
+        },
+        "severity": {
+            "description": "Severity of the underlying finding. Drives maximum duration, review cadence and approval authority.",
+            "type": "string",
+            "enum": ["Critical", "High", "Medium", "Low"]
+        },
+        "requested_by": {
+            "description": "Person who requested the exception. Must not be one of the approvers (separation of duties).",
+            "$ref": "#/$defs/nonEmptyString"
         },
         "owner": {
-            "description": "The owner of the exception.",
-            "type": "string",
-            "minLength": 1
+            "description": "Named individual who accepts the risk. Not a team alias.",
+            "type": "object",
+            "properties": {
+                "name": { "$ref": "#/$defs/nonEmptyString" },
+                "title": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "required": ["name", "title"],
+            "additionalProperties": false
         },
-        "justification": {
-            "description": "The reason for allowing the exception.",
+        "rationale": {
+            "description": "Why the finding is not being fixed right now.",
             "type": "string",
-            "minLength": 1
+            "minLength": 10
+        },
+        "compensating_controls": {
+            "description": "Measures that reduce the risk while the exception is active.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/nonEmptyString" },
+            "minItems": 1,
+            "uniqueItems": true
+        },
+        "residual_risk": {
+            "description": "What risk remains after the compensating controls.",
+            "$ref": "#/$defs/nonEmptyString"
         },
         "risk_rating_pre_control": {
-            "description": "The measure of risk before compensation.",
-            "type": "number",
+            "description": "Likelihood x impact before controls (1-25).",
+            "type": "integer",
             "minimum": 1,
             "maximum": 25
         },
-        "compensating_control": {
-            "description": "The measure(s) that will be used to compensate for allowing the exception.",
+        "risk_rating_post_control": {
+            "description": "Likelihood x impact after controls (1-25).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+        },
+        "approvers": {
+            "description": "Everyone who signed off on the current decision (approval, rejection or latest renewal), with their authority role.",
             "type": "array",
             "items": {
-                "type": "string",
-                "minLength": 1
+                "type": "object",
+                "properties": {
+                    "name": { "$ref": "#/$defs/nonEmptyString" },
+                    "role": { "$ref": "#/$defs/approverRole" }
+                },
+                "required": ["name", "role"],
+                "additionalProperties": false
             },
             "minItems": 1,
             "uniqueItems": true
         },
-        "risk_rating_post_control": {
-            "description": "The measure of risk after compensation.",
-            "type": "number",
-            "minimum": 1,
-            "maximum": 25
-        },
-        "status" : {
-            "description": "The status of the exception request.",
-            "type": "string",
-            "enum": ["Submitted", "Approved", "Rejected", "Closed", "Renewed"]
+        "approval_date": {
+            "description": "Date of the original approval or rejection decision.",
+            "$ref": "#/$defs/date"
         },
         "expiry_date": {
-            "description": "The expiration date of the exception.",
-            "type": "string",
-            "format": "date"
+            "description": "Date the exception ends unless renewed.",
+            "$ref": "#/$defs/date"
         },
         "review_date": {
-            "description": "The date by which the exception will be reviewed.",
-            "type": "string",
-            "format": "date"
+            "description": "Next scheduled review. Must fall within the severity's review cadence and before expiry.",
+            "$ref": "#/$defs/date"
         },
-        "approval_date": {
-            "description": "The date at which the exception was approved or rejected.",
-            "type": "string",
-            "format": "date"
+        "renewal_count": {
+            "description": "How many times the exception has been renewed. Must match the number of 'renew' outcomes in review_history.",
+            "type": "integer",
+            "minimum": 0
         },
-        "approver": {
-            "description": "The person or party who approved, rejected, or renewed the exception",
-            "type": "string",
-            "minLength": 1
+        "fix_plan": {
+            "description": "How and when the underlying finding will actually be fixed.",
+            "type": "object",
+            "properties": {
+                "owner": { "$ref": "#/$defs/nonEmptyString" },
+                "description": { "$ref": "#/$defs/nonEmptyString" },
+                "target_date": { "$ref": "#/$defs/date" },
+                "delay_reason": {
+                    "description": "Required from the second renewal on: why the fix has not been delivered.",
+                    "$ref": "#/$defs/nonEmptyString"
+                }
+            },
+            "required": ["owner", "description", "target_date"],
+            "additionalProperties": false
+        },
+        "review_history": {
+            "description": "Every completed review, oldest first.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "date": { "$ref": "#/$defs/date" },
+                    "outcome": {
+                        "type": "string",
+                        "enum": ["renew", "modify", "revoke", "close"]
+                    },
+                    "reviewer": { "$ref": "#/$defs/nonEmptyString" },
+                    "notes": { "$ref": "#/$defs/nonEmptyString" }
+                },
+                "required": ["date", "outcome", "reviewer", "notes"],
+                "additionalProperties": false
+            }
+        },
+        "evidence": {
+            "description": "Links or references to supporting evidence (control configs, advisories, asset records).",
+            "type": "array",
+            "items": { "$ref": "#/$defs/nonEmptyString" },
+            "uniqueItems": true
         }
     },
+
     "additionalProperties": false,
-    "required": ["id", "owner", "justification", "risk_rating_pre_control", "compensating_control", "risk_rating_post_control", "expiry_date", "review_date", "status"],
-    "if": {
-        "properties": {
-            "status": {"enum": ["Approved", "Rejected", "Renewed"]}
+
+    "required": [
+        "id",
+        "type",
+        "status",
+        "finding_refs",
+        "severity",
+        "requested_by",
+        "owner",
+        "rationale",
+        "compensating_controls",
+        "residual_risk",
+        "risk_rating_pre_control",
+        "risk_rating_post_control",
+        "expiry_date",
+        "review_date",
+        "renewal_count",
+        "fix_plan"
+    ],
+
+    "allOf": [
+        {
+            "description": "Any decided record must say who decided and when.",
+            "if": {
+                "properties": { "status": { "enum": ["Rejected", "Active", "Revoked", "Closed"] } },
+                "required": ["status"]
+            },
+            "then": { "required": ["approvers", "approval_date"] }
+        },
+        {
+            "description": "Revoked and closed records must show the review that produced that outcome.",
+            "if": {
+                "properties": { "status": { "enum": ["Revoked", "Closed"] } },
+                "required": ["status"]
+            },
+            "then": {
+                "required": ["review_history"],
+                "properties": { "review_history": { "minItems": 1 } }
+            }
+        },
+        {
+            "description": "A renewed exception must have a review history.",
+            "if": {
+                "properties": { "renewal_count": { "minimum": 1 } },
+                "required": ["renewal_count"]
+            },
+            "then": {
+                "required": ["review_history"],
+                "properties": { "review_history": { "minItems": 1 } }
+            }
+        },
+        {
+            "description": "Second renewal and beyond: the fix plan must explain the delay.",
+            "if": {
+                "properties": { "renewal_count": { "minimum": 2 } },
+                "required": ["renewal_count"]
+            },
+            "then": {
+                "properties": { "fix_plan": { "required": ["delay_reason"] } }
+            }
         }
-    },
-    "then": {
-        "required": ["approval_date", "approver"]
-    }
+    ]
 }
