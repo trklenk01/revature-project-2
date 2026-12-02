@@ -1,6 +1,7 @@
 # Test fixtures
 
 Run from the repo root:
+You may need to start a python venv before running.
 
 ```
 python scripts/validate.py tests/valid                 # exit 0, every file PASS
