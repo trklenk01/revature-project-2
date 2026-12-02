@@ -3,13 +3,6 @@ name: Validate exception register
 on:
   workflow_dispatch:
   pull_request:
-    paths:
-      - "register/**"
-      - "schema/**"
-      - "scripts/**"
-      - "tests/**"
-      - "requirements.txt"
-      - ".github/workflows/validate.yml"
 
 permissions:
   contents: read

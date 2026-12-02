@@ -1,11 +1,29 @@
 {
-    "id": 1,
-    "owner": "Thomas Klenk",
-    "justification": "Vulnerable library can't be patched until vendor release.",
-    "risk_rating_pre_control": 8,
-    "compensating_control": ["Monitoring the data flow of the vulnerable library and minimize use of the vulnerable functionalities"],
-    "risk_rating_post_control": 4,
-    "status": "Submitted",
-    "expiry_date": "2027-03-30",
-    "review_date": "2027-03-01"
+    "id": "EXC-2026-001",
+    "type": "risk_acceptance",
+    "status": "Active",
+    "finding_refs": ["F-1001"],
+    "severity": "High",
+    "requested_by": "Thomas Klenk",
+    "owner": {"name": "Jane Doe", "title": "Payments Product Owner"},
+    "rationale": "PASTE YOUR OLD justification TEXT HERE",
+    "compensating_controls": [
+        "PASTE EACH OLD compensating_control ITEM HERE"
+    ],
+    "residual_risk": "Describe what risk remains after the controls.",
+    "risk_rating_pre_control": 16,
+    "risk_rating_post_control": 8,
+    "approvers": [
+        {"name": "SECOND ACCOUNT PERSON NAME", "role": "security_manager"},
+        {"name": "Jane Doe", "role": "risk_owner"}
+    ],
+    "approval_date": "2026-12-02",
+    "expiry_date": "2027-03-01",
+    "review_date": "2027-02-15",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Platform Team",
+        "description": "How the finding will actually be fixed.",
+        "target_date": "2027-02-20"
+    }
 }
