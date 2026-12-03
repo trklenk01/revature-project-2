@@ -1,0 +1,62 @@
+name: Exception renewal/expiry report
+
+on:
+  schedule:
+    - cron: "37 14 * * 1"     # Mondays 14:37 UTC (7:37 AM Mountain)
+  workflow_dispatch:
+    inputs:
+      today:
+        description: "Report as of this date (YYYY-MM-DD). Leave blank for today."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write               # only used to open the "needs attention" issue
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Generate report
+        id: report
+        env:
+          TODAY: ${{ inputs.today }}
+        run: |
+          if [ -n "$TODAY" ]; then
+            python scripts/report.py register --today "$TODAY" --output report.md --csv register.csv
+          else
+            python scripts/report.py register --output report.md --csv register.csv
+          fi
+
+      - name: Save report as artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: exception-report
+          path: |
+            report.md
+            register.csv
+
+      - name: Open an issue if anything needs attention
+        if: steps.report.outputs.attention != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create exception-report --color D93F0B \
+            --description "Weekly exception report" --force
+          gh issue create \
+            --title "Exception report $(date -u +%F): ${{ steps.report.outputs.attention }} item(s) need attention" \
+            --body-file report.md \
+            --label exception-report
