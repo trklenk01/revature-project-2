@@ -36,16 +36,18 @@ jobs:
           TODAY: ${{ inputs.today }}
         run: |
           if [ -n "$TODAY" ]; then
-            python scripts/report.py register --today "$TODAY" --output report.md
+            python scripts/report.py register --today "$TODAY" --output report.md --csv register.csv
           else
-            python scripts/report.py register --output report.md
+            python scripts/report.py register --output report.md --csv register.csv
           fi
 
       - name: Save report as artifact
         uses: actions/upload-artifact@v6
         with:
           name: exception-report
-          path: report.md
+          path: |
+            report.md
+            register.csv
 
       - name: Open an issue if anything needs attention
         if: steps.report.outputs.attention != '0'

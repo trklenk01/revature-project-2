@@ -22,7 +22,10 @@ This is where "today" matters. The validator never looks at today's date;
 the report is the only thing that does.
 
 Usage:
-    python scripts/report.py [folder] [--today YYYY-MM-DD] [--output report.md]
+    python scripts/report.py [folder] [--today YYYY-MM-DD] [--output report.md] [--csv register.csv]
+
+--csv writes the full register (one row per exception) for auditors who want
+a spreadsheet. "effective_status" shows Expired for Active records past expiry.
 
 Exit code is always 0 unless the register can't be read. Whether the run
 "needs attention" is written to $GITHUB_OUTPUT so the workflow can open an
@@ -30,6 +33,7 @@ issue, and the report is added to the run's summary page.
 """
 
 import argparse
+import csv
 import os
 import statistics
 import sys
@@ -81,6 +85,67 @@ def table(records, today, date_field, label):
         "|---|---|---|---|---|---|",
     ]
     lines += [row(r, today, date_field) for r in sorted(records, key=lambda r: r[date_field])]
+    return lines + [""]
+
+
+CSV_COLUMNS = [
+    "id", "status", "effective_status", "type", "severity", "finding_refs",
+    "owner", "owner_title", "requested_by", "approvers", "approval_date",
+    "expiry_date", "days_to_expiry", "review_date", "renewal_count",
+    "fix_owner", "fix_target_date", "file",
+]
+
+
+def effective_status(r, today):
+    if r["status"] == "Active" and d(r["expiry_date"]) < today:
+        return "Expired"
+    return r["status"]
+
+
+def register_rows(records, today):
+    for r in sorted(records, key=lambda r: r["id"]):
+        yield {
+            "id": r["id"],
+            "status": r["status"],
+            "effective_status": effective_status(r, today),
+            "type": r["type"],
+            "severity": r["severity"],
+            "finding_refs": "; ".join(r["finding_refs"]),
+            "owner": r["owner"]["name"],
+            "owner_title": r["owner"]["title"],
+            "requested_by": r["requested_by"],
+            "approvers": "; ".join(f"{a['name']} ({a['role']})" for a in r.get("approvers", [])),
+            "approval_date": r.get("approval_date", ""),
+            "expiry_date": r["expiry_date"],
+            "days_to_expiry": (d(r["expiry_date"]) - today).days,
+            "review_date": r["review_date"],
+            "renewal_count": r["renewal_count"],
+            "fix_owner": r["fix_plan"]["owner"],
+            "fix_target_date": r["fix_plan"]["target_date"],
+            "file": r["_file"],
+        }
+
+
+def write_csv(records, today, path):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+        writer.writeheader()
+        writer.writerows(register_rows(records, today))
+
+
+def register_table(records, today):
+    if not records:
+        return ["_The register is empty._", ""]
+    lines = [
+        "| ID | Status | Type | Severity | Findings | Owner | Approved | Expires | Next review | Renewals |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in register_rows(records, today):
+        lines.append(
+            f"| {row['id']} | {row['effective_status']} | {row['type']} | {row['severity']} | "
+            f"{row['finding_refs']} | {row['owner']} | {row['approval_date'] or '-'} | "
+            f"{row['expiry_date']} | {row['review_date']} | {row['renewal_count']} |"
+        )
     return lines + [""]
 
 
@@ -177,6 +242,11 @@ def build_report(records, skipped, today):
             f"| Expired, not renewed | {len(expired)} | Zero |",
             ""]
 
+    out += ["## Full register", "",
+            "Every record, all statuses. 'Expired' is computed from the expiry date, "
+            "not stored.", "",
+            *register_table(records, today)]
+
     if skipped:
         out += ["## Skipped files", "These files were not included. Fix them with validate.py.", ""]
         out += [f"- {s}" for s in skipped] + [""]
@@ -191,6 +261,7 @@ def main():
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(),
                         help="report as of this date, YYYY-MM-DD (default: today)")
     parser.add_argument("--output", type=Path, help="also write the report to this file")
+    parser.add_argument("--csv", type=Path, help="also write the full register as CSV")
     args = parser.parse_args()
 
     folder = REPO_ROOT / args.folder
@@ -205,6 +276,8 @@ def main():
     print(text)
     if args.output:
         args.output.write_text(text, encoding="utf-8")
+    if args.csv:
+        write_csv(records, args.today, args.csv)
 
     # GitHub Actions: show the report on the run page and tell later steps
     # whether anything needs attention.
