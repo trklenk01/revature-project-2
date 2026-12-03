@@ -1,0 +1,48 @@
+{
+    "id": "EXC-2026-006",
+    "type": "risk_acceptance",
+    "status": "Revoked",
+    "finding_refs": [
+        "API9-INV-044"
+    ],
+    "severity": "High",
+    "requested_by": "Sam Patel",
+    "owner": {
+        "name": "Dana Cruz",
+        "title": "Platform Engineering Manager"
+    },
+    "rationale": "Unauthenticated /metrics endpoint on the internal inventory service (OWASP API9). Accepted while the service was internal-only.",
+    "compensating_controls": [
+        "Service bound to the internal network only"
+    ],
+    "residual_risk": "Internal users can read service metrics including hostnames.",
+    "risk_rating_pre_control": 12,
+    "risk_rating_post_control": 6,
+    "approvers": [
+        {
+            "name": "Maria Lopez",
+            "role": "security_manager"
+        },
+        {
+            "name": "Dana Cruz",
+            "role": "risk_owner"
+        }
+    ],
+    "approval_date": "2026-09-01",
+    "expiry_date": "2026-11-30",
+    "review_date": "2026-10-15",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Inventory Team",
+        "description": "Put /metrics behind service-mesh mTLS and remove public route.",
+        "target_date": "2026-11-15"
+    },
+    "review_history": [
+        {
+            "date": "2026-10-20",
+            "outcome": "revoke",
+            "reviewer": "Tom Reed",
+            "notes": "Change-triggered review: a load balancer change exposed the service to the internet, so the compensating control no longer holds. Exception revoked; finding reopened with a 7-day SLA."
+        }
+    ]
+}

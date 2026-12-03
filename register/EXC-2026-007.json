@@ -1,0 +1,39 @@
+{
+    "id": "EXC-2026-007",
+    "type": "risk_acceptance",
+    "status": "Rejected",
+    "finding_refs": [
+        "API-SQLI-003"
+    ],
+    "severity": "Critical",
+    "requested_by": "Dev Okafor",
+    "owner": {
+        "name": "Marcus Reid",
+        "title": "Orders Product Owner"
+    },
+    "rationale": "Request to accept SQL injection in the order search endpoint until the Q2 rewrite.",
+    "compensating_controls": [
+        "Generic WAF SQL injection ruleset"
+    ],
+    "residual_risk": "Injection reachable by any authenticated user; WAF signatures are bypassable.",
+    "risk_rating_pre_control": 25,
+    "risk_rating_post_control": 15,
+    "approvers": [
+        {
+            "name": "Alex Kim",
+            "role": "ciso"
+        }
+    ],
+    "approval_date": "2026-11-25",
+    "expiry_date": "2027-02-20",
+    "review_date": "2026-12-20",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Orders API Team",
+        "description": "Parameterize search queries; hotfix required within 7 days per rejection.",
+        "target_date": "2026-12-02"
+    },
+    "evidence": [
+        "Rejection note: compensating control does not reduce risk enough for a Critical internet-facing finding"
+    ]
+}

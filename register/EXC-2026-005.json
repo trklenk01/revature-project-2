@@ -1,0 +1,48 @@
+{
+    "id": "EXC-2026-005",
+    "type": "temporary_deferral",
+    "status": "Closed",
+    "finding_refs": [
+        "SCA-JQ-112"
+    ],
+    "severity": "Low",
+    "requested_by": "Dev Okafor",
+    "owner": {
+        "name": "Dana Cruz",
+        "title": "Platform Engineering Manager"
+    },
+    "rationale": "Admin portal bundles an outdated jQuery version; upgrade was scheduled with the September UI refresh.",
+    "compensating_controls": [
+        "Admin portal only reachable over VPN with MFA"
+    ],
+    "residual_risk": "Known XSS issues in the old library are reachable only by authenticated admins.",
+    "risk_rating_pre_control": 6,
+    "risk_rating_post_control": 3,
+    "approvers": [
+        {
+            "name": "Maria Lopez",
+            "role": "security_manager"
+        },
+        {
+            "name": "Tom Reed",
+            "role": "analyst"
+        }
+    ],
+    "approval_date": "2026-08-01",
+    "expiry_date": "2026-10-30",
+    "review_date": "2026-09-15",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Platform UI Team",
+        "description": "Upgrade jQuery as part of the admin UI refresh.",
+        "target_date": "2026-10-01"
+    },
+    "review_history": [
+        {
+            "date": "2026-10-05",
+            "outcome": "close",
+            "reviewer": "Tom Reed",
+            "notes": "Upgrade deployed 2026-10-02; dependency scan clean. Exception closed."
+        }
+    ]
+}

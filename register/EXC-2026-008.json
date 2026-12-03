@@ -1,0 +1,60 @@
+{
+    "id": "EXC-2026-008",
+    "type": "compensating_control",
+    "status": "Active",
+    "finding_refs": [
+        "API7-SSRF-021"
+    ],
+    "severity": "High",
+    "requested_by": "Dev Okafor",
+    "owner": {
+        "name": "Priya Shah",
+        "title": "Identity Platform Lead"
+    },
+    "rationale": "Webhook URL feature can be pointed at internal addresses (OWASP API7 SSRF). Proper fix needs the new egress proxy.",
+    "compensating_controls": [
+        "Allowlist of webhook domains enforced at save time",
+        "Outbound firewall blocks metadata service and RFC1918 ranges from the webhook worker"
+    ],
+    "residual_risk": "DNS rebinding against an allowlisted domain could still reach some internal services.",
+    "risk_rating_pre_control": 16,
+    "risk_rating_post_control": 8,
+    "approvers": [
+        {
+            "name": "Maria Lopez",
+            "role": "security_manager"
+        },
+        {
+            "name": "Chris Wong",
+            "role": "security_engineering"
+        }
+    ],
+    "approval_date": "2026-03-01",
+    "expiry_date": "2026-12-29",
+    "review_date": "2026-12-15",
+    "renewal_count": 2,
+    "fix_plan": {
+        "owner": "Integrations Team",
+        "description": "Route all webhook traffic through the egress proxy with DNS pinning.",
+        "target_date": "2026-12-20",
+        "delay_reason": "Egress proxy rollout slipped twice due to a vendor contract delay."
+    },
+    "review_history": [
+        {
+            "date": "2026-06-15",
+            "outcome": "renew",
+            "reviewer": "Tom Reed",
+            "notes": "Controls verified; egress proxy delayed to Q3."
+        },
+        {
+            "date": "2026-10-01",
+            "outcome": "renew",
+            "reviewer": "Tom Reed",
+            "notes": "Second renewal: proxy delayed again by vendor contract. Escalation noted; final extension."
+        }
+    ],
+    "evidence": [
+        "Firewall rule FW-WH-09",
+        "Egress proxy project PLAT-2140"
+    ]
+}

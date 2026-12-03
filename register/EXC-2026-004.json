@@ -1,0 +1,53 @@
+{
+    "id": "EXC-2026-004",
+    "type": "risk_acceptance",
+    "status": "Active",
+    "finding_refs": [
+        "API8-MISCONF-031"
+    ],
+    "severity": "Medium",
+    "requested_by": "Sam Patel",
+    "owner": {
+        "name": "Grace Liu",
+        "title": "Reporting Product Owner"
+    },
+    "rationale": "Legacy reporting API returns stack traces on errors (OWASP API8). The service is being retired; changing its error handling would require reviving an unsupported framework.",
+    "compensating_controls": [
+        "Endpoint reachable only from the internal network",
+        "Access restricted to the finance-analytics group via SSO"
+    ],
+    "residual_risk": "Internal users can see framework versions and file paths in error output.",
+    "risk_rating_pre_control": 9,
+    "risk_rating_post_control": 4,
+    "approvers": [
+        {
+            "name": "Nina Alvarez",
+            "role": "vuln_mgmt_lead"
+        },
+        {
+            "name": "Grace Liu",
+            "role": "risk_owner"
+        }
+    ],
+    "approval_date": "2026-05-01",
+    "expiry_date": "2027-04-26",
+    "review_date": "2027-03-15",
+    "renewal_count": 1,
+    "fix_plan": {
+        "owner": "Reporting Team",
+        "description": "Decommission legacy reporting API after migration to the new analytics service.",
+        "target_date": "2027-04-01"
+    },
+    "review_history": [
+        {
+            "date": "2026-10-28",
+            "outcome": "renew",
+            "reviewer": "Tom Reed",
+            "notes": "Network restriction and SSO group re-verified. Decommission date confirmed for April."
+        }
+    ],
+    "evidence": [
+        "Network ACL NET-RPT-02",
+        "Decommission plan DOC-114"
+    ]
+}
