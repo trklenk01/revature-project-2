@@ -22,7 +22,7 @@
     "approvers": [
         {
             "name": "Maria Lopez",
-            "role": "security_manager"
+            "role": "analyst"
         }
     ],
     "approval_date": "2026-11-10",
