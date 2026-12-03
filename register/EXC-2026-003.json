@@ -1,0 +1,41 @@
+{
+    "id": "EXC-2026-003",
+    "type": "temporary_deferral",
+    "status": "Active",
+    "finding_refs": [
+        "API4-RATE-008"
+    ],
+    "severity": "High",
+    "requested_by": "Dev Okafor",
+    "owner": {
+        "name": "Priya Shah",
+        "title": "Identity Platform Lead"
+    },
+    "rationale": "POST /api/auth/login has no per-account rate limiting (OWASP API4). The fix depends on the new API gateway, which goes live in January.",
+    "compensating_controls": [
+        "Account lockout after 10 failed attempts in 15 minutes",
+        "IP reputation blocking at the load balancer"
+    ],
+    "residual_risk": "Distributed credential stuffing from many IPs could still test passwords below the lockout threshold.",
+    "risk_rating_pre_control": 15,
+    "risk_rating_post_control": 9,
+    "approvers": [
+        {
+            "name": "Maria Lopez",
+            "role": "security_manager"
+        }
+    ],
+    "approval_date": "2026-11-10",
+    "expiry_date": "2027-01-31",
+    "review_date": "2027-01-15",
+    "renewal_count": 0,
+    "fix_plan": {
+        "owner": "Identity Platform Team",
+        "description": "Enable gateway rate-limit policy (5/min per account, 100/min per IP) on all auth routes.",
+        "target_date": "2027-01-20"
+    },
+    "evidence": [
+        "Lockout policy screenshot",
+        "Gateway migration ticket PLAT-2291"
+    ]
+}
